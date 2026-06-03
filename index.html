@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .flashcard {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question, .answer {
+            font-size: 1.3rem;
+        }
+
+        .answer {
+            margin-top: 15px;
+            color: #27ae60;
+            display: none;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .form-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .card-counter {
+            text-align: center;
+            margin-top: 10px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📇 Flashcard Quiz App</h1>
+
+    <div class="flashcard">
+        <div class="question" id="questionText">Question here</div>
+        <div class="answer" id="answerText">Answer here</div>
+        <button id="showAnswerBtn">Show Answer</button>
+    </div>
+
+    <div class="nav-buttons">
+        <button id="prevBtn">⬅ Previous</button>
+        <button id="nextBtn">Next ➡</button>
+    </div>
+    <div class="card-counter" id="counter">Card 0 / 0</div>
+
+    <div class="form-section">
+        <h3>✏️ Add / Edit Flashcard</h3>
+        <input type="text" id="questionInput" placeholder="Question">
+        <textarea id="answerInput" placeholder="Answer" rows="2"></textarea>
+        <button id="saveBtn">Save New / Update</button>
+        <button id="deleteBtn" class="delete-btn">Delete Current Card</button>
+    </div>
+</div>
+
+<script>
+    let flashcards = [
+        { question: "What is 2 + 2?", answer: "4" },
+        { question: "What is the capital of France?", answer: "Paris" },
+        { question: "Who wrote 'Romeo and Juliet'?", answer: "Shakespeare" }
+    ];
+    let currentIndex = 0;
+
+    function updateCard() {
+        document.getElementById("questionText").innerText = flashcards[currentIndex].question;
+        document.getElementById("answerText").innerText = flashcards[currentIndex].answer;
+        document.getElementById("answerText").style.display = "none";
+        document.getElementById("counter").innerText = `Card ${currentIndex+1} / ${flashcards.length}`;
+        document.getElementById("questionInput").value = flashcards[currentIndex].question;
+        document.getElementById("answerInput").value = flashcards[currentIndex].answer;
+    }
+
+    function showAnswer() {
+        document.getElementById("answerText").style.display = "block";
+    }
+
+    function nextCard() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex + 1) % flashcards.length;
+        updateCard();
+    }
+
+    function prevCard() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+        updateCard();
+    }
+
+    function saveCard() {
+        let newQuestion = document.getElementById("questionInput").value.trim();
+        let newAnswer = document.getElementById("answerInput").value.trim();
+        if (newQuestion === "" || newAnswer === "") {
+            alert("Please fill both question and answer");
+            return;
+        }
+        flashcards[currentIndex] = { question: newQuestion, answer: newAnswer };
+        updateCard();
+    }
+
+    function deleteCard() {
+        if (flashcards.length === 0) return;
+        flashcards.splice(currentIndex, 1);
+        if (flashcards.length === 0) {
+            document.getElementById("questionText").innerText = "No cards left";
+            document.getElementById("answerText").innerText = "Add a new card";
+            document.getElementById("counter").innerText = "Card 0 / 0";
+            document.getElementById("questionInput").value = "";
+            document.getElementById("answerInput").value = "";
+            return;
+        }
+        if (currentIndex >= flashcards.length) currentIndex = flashcards.length - 1;
+        updateCard();
+    }
+
+    document.getElementById("showAnswerBtn").addEventListener("click", showAnswer);
+    document.getElementById("nextBtn").addEventListener("click", nextCard);
+    document.getElementById("prevBtn").addEventListener("click", prevCard);
+    document.getElementById("saveBtn").addEventListener("click", saveCard);
+    document.getElementById("deleteBtn").addEventListener("click", deleteCard);
+
+    // Initialize
+    if (flashcards.length > 0) updateCard();
+</script>
+</body>
+</html>
